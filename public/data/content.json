@@ -1,0 +1,207 @@
+{
+  "version": 1,
+  "site": {
+    "name": {
+      "fa": "محمد مهرداد ویسی",
+      "en": "Mohammad Mehrdad Veisi"
+    },
+    "brand": "MV",
+    "role": {
+      "fa": "متخصص اتوماسیون هوشمند، هوش مصنوعی و خدمات دیجیتال",
+      "en": "Intelligent Automation, Artificial Intelligence & Digital Services Specialist"
+    },
+    "about": {
+      "fa": "در زمینهٔ طراحی و پیاده‌سازی راهکارهای دیجیتال، اتوماسیون فرایندهای کسب‌وکار و تولید محتوای حرفه‌ای فعالیت می‌کنم. هدفم کمک به فروشگاه‌ها، شرکت‌ها و کسب‌وکارها برای افزایش بهره‌وری، کاهش کارهای تکراری، بهبود ارتباط با مشتریان و ارتقای کیفیت فعالیت‌های دیجیتال است. در هر پروژه، ابتدا نیاز و مسئلهٔ اصلی را بررسی می‌کنم و سپس متناسب با هدف و بودجه، راهکاری کاربردی طراحی و اجرا می‌کنم. صرف تحویل یک فایل یا اجرای پروژه را کافی نمی‌دانم؛ تعهد من اجرای دقیق، ارتباط شفاف، تحویل منظم و راهکارهای متناسب با نیاز کارفرماست.",
+      "en": "I design and implement digital solutions, business-process automation, and professional content. My aim is to help shops, companies, and other businesses improve productivity, reduce repetitive work, strengthen customer communication, and raise the quality of their digital operations. For each project, I first clarify the client's needs and core problem, then design and implement a practical solution suited to its goals and budget. Beyond delivering a file or completing a task, I value accurate execution, clear communication, organized delivery, and solutions tailored to the client's needs."
+    },
+    "email": "",
+    "phone": "09905232745",
+    "telegram": "@Mehrdad_ve",
+    "instagram": ""
+  },
+  "categories": [
+    { "id": "web", "label": { "fa": "طراحی و توسعهٔ وب", "en": "Web design & development" } },
+    { "id": "media", "label": { "fa": "تدوین و تولید محتوا", "en": "Video & content" } },
+    { "id": "ai", "label": { "fa": "هوش مصنوعی و اتوماسیون", "en": "AI & automation" } },
+    { "id": "writing", "label": { "fa": "پژوهش و نگارش", "en": "Research & writing" } },
+    { "id": "motion", "label": { "fa": "گرافیک و موشن", "en": "Graphic & motion" } }
+  ],
+  "services": [
+    {
+      "id": "automation",
+      "title": { "fa": "طراحی و پیاده‌سازی اتوماسیون هوشمند", "en": "Intelligent Automation Design & Implementation" },
+      "summary": { "fa": "طراحی گردش‌کارهای n8n و اتصال ربات‌ها، APIها و سرویس‌ها برای خودکارسازی تعامل با مشتری، فروش و پردازش داده.", "en": "n8n workflows and integrations among bots, APIs, and services to automate customer communication, sales, and data processing." },
+      "items": {
+        "fa": [
+          "طراحی و اجرای گردش‌کارهای خودکار با n8n",
+          "ساخت ربات‌های تلگرامی هوشمند",
+          "اتصال ربات‌ها به مدل‌های هوش مصنوعی و APIها",
+          "طراحی سیستم پاسخ‌گویی خودکار به مشتریان",
+          "اتوماسیون فرایندهای فروش، بازاریابی و پیگیری مشتریان",
+          "اتصال سرویس‌ها و نرم‌افزارهای مختلف به یکدیگر",
+          "جمع‌آوری، پردازش و دسته‌بندی خودکار اطلاعات"
+        ],
+        "en": [
+          "Design and implementation of automated workflows with n8n",
+          "Development of intelligent Telegram bots",
+          "Connecting bots to AI models and APIs",
+          "Automated customer-response systems",
+          "Automation for sales, marketing, and customer follow-up",
+          "Connecting different services and software tools",
+          "Automated collection, processing, and categorization of data"
+        ]
+      }
+    },
+    {
+      "id": "business-ai",
+      "title": { "fa": "راهکارهای هوش مصنوعی برای کسب‌وکارها", "en": "AI Solutions for Businesses" },
+      "summary": { "fa": "طراحی دستیارهای اختصاصی و راهکارهای هوشمند برای تولید محتوا، تحلیل داده و نیازهای فروشگاه‌ها و شرکت‌ها.", "en": "Custom assistants and intelligent solutions for content generation, data analysis, and the needs of shops and companies." },
+      "items": {
+        "fa": [
+          "طراحی دستیارهای هوشمند اختصاصی",
+          "پیاده‌سازی سیستم‌های تولید و پردازش محتوا با هوش مصنوعی",
+          "تحلیل و دسته‌بندی اطلاعات",
+          "طراحی راهکارهای هوشمند برای فروشگاه‌ها و شرکت‌ها"
+        ],
+        "en": [
+          "Design of custom intelligent assistants",
+          "AI-powered content generation and processing systems",
+          "Data analysis and categorization",
+          "Intelligent solutions for shops and companies"
+        ]
+      }
+    },
+    {
+      "id": "office-design",
+      "title": { "fa": "طراحی و امور اداری", "en": "Design & Office Documents" },
+      "summary": { "fa": "تهیه و طراحی ارائه‌های تجاری، اسناد حرفه‌ای، فایل‌های محاسباتی و داشبوردهای مدیریتی.", "en": "Business presentations, professional documents, calculation workbooks, and management dashboards." },
+      "items": {
+        "fa": [
+          "طراحی پاورپوینت‌های حرفه‌ای و ارائه‌های تجاری",
+          "تهیه و تنظیم اسناد حرفه‌ای در Microsoft Word",
+          "طراحی فایل‌های کاربردی و محاسباتی در Excel",
+          "طراحی داشبورد و سیستم‌های مدیریتی با Google Sheets"
+        ],
+        "en": [
+          "Professional PowerPoint decks and business presentations",
+          "Preparation and formatting of professional Microsoft Word documents",
+          "Practical and calculation-focused Excel workbooks",
+          "Management dashboards and systems with Google Sheets"
+        ]
+      }
+    },
+    {
+      "id": "graphic-content",
+      "title": { "fa": "طراحی گرافیک و تولید محتوای دیجیتال", "en": "Graphic Design & Digital Content" },
+      "summary": { "fa": "طراحی هویت بصری و محتوای شبکه‌های اجتماعی همراه با ویرایش تصویر، تدوین و موشن‌گرافیک.", "en": "Visual identities and social media content, alongside image editing, video editing, and motion graphics." },
+      "items": {
+        "fa": [
+          "طراحی لوگو و هویت بصری",
+          "طراحی پست و استوری شبکه‌های اجتماعی",
+          "تولید محتوای تبلیغاتی و معرفی محصولات",
+          "طراحی بنر و پوستر",
+          "ادیت و اصلاح تصاویر",
+          "تدوین ویدئو و ساخت موشن‌گرافیک"
+        ],
+        "en": [
+          "Logo and visual identity design",
+          "Social media posts and stories",
+          "Promotional content and product introductions",
+          "Banner and poster design",
+          "Image editing and retouching",
+          "Video editing and motion graphics"
+        ]
+      }
+    }
+  ],
+  "projects": [
+    {
+      "id": "alo-aghsat-presenter",
+      "title": { "fa": "ویدئوی معرفی خدمات الو اقساط", "en": "Alo Aghsat Service Promo" },
+      "summary": { "fa": "ویدئوی تبلیغاتی با اجرای مقابل دوربین و نمایش رابط کاربری برای معرفی راه ساده‌ترِ درخواست خرید اقساطی.", "en": "A promotional video combining an on-camera presentation with product-interface shots to introduce a simpler installment-purchase inquiry flow." },
+      "category": "media",
+      "tags": ["ویدئوی تبلیغاتی", "اجرای مقابل دوربین", "Alo Aghsat"],
+      "cover": "/assets/cover-alo-aghsat-presenter.webp",
+      "video": "/assets/portfolio-alo-aghsat-presenter.mp4",
+      "year": "",
+      "details": { "fa": "روایت با کنشی نمادین آغاز می‌شود و سپس با تصویر صف و نمایش رابط اپ، دشواری‌های روش سنتی را در برابر مسیر درخواست خدمات اقساطی قرار می‌دهد. اجرای مقابل دوربین، پیام را به معرفی روشن‌تر و ساده‌تر فرایند پیوند می‌دهد.", "en": "The story opens with a symbolic gesture, then contrasts the friction of traditional banking with a mobile app interface for installment-service inquiries. An on-camera presenter carries the message and frames the process as a simpler alternative." },
+      "isPlaceholder": false,
+      "visible": true
+    },
+    {
+      "id": "alo-aghsat-motion-guide",
+      "title": { "fa": "موشن‌گرافیک راهنمای فرایند الو اقساط", "en": "Alo Aghsat Process Explainer — Motion Graphics" },
+      "summary": { "fa": "موشن‌گرافیک مرحله‌به‌مرحله برای توضیح ثبت درخواست، بررسی مدارک و پیگیری پرونده.", "en": "A step-by-step motion graphics explainer for submitting a request, reviewing documents, and tracking a case." },
+      "category": "motion",
+      "tags": ["موشن‌گرافیک", "راهنمای خدمات", "Alo Aghsat"],
+      "cover": "/assets/cover-alo-aghsat-motion.webp",
+      "video": "/assets/portfolio-alo-aghsat-motion.mp4",
+      "year": "",
+      "details": { "fa": "ویدئو با تصویرسازی صف و شمارهٔ انتظار شروع می‌شود و سپس مراحل درخواست آنلاین، بررسی مدارک و شرایط اعتباری و مسیر پیگیری را با رابط کاربری، آیکون‌ها و تایپوگرافی متحرک نمایش می‌دهد. پایان اثر شامل پیام هشدار و فراخوانی برای مراجعه به نشانی و اطلاعات تماس درج‌شده در خود ویدئو است.", "en": "The video begins with a visual metaphor for queues and waiting, then uses interface screens, icons, and animated typography to explain the online request, document and credit review, and case-tracking stages. Its closing frames include a cautionary message and a call to action with the website and contact details shown in the video." },
+      "isPlaceholder": false,
+      "visible": true
+    },
+    {
+      "id": "sample-web",
+      "title": { "fa": "تجربهٔ دیجیتال", "en": "Digital experience" },
+      "summary": { "fa": "قالب نمایشی؛ با عنوان و توضیح یک پروژهٔ واقعی جایگزین شود.", "en": "Display template; replace with the title and description of a real project." },
+      "category": "web",
+      "tags": ["UI / UX", "Web"],
+      "cover": "/assets/scene-work.webp",
+      "year": "",
+      "details": { "fa": "این کارت صرفاً برای نمایش ساختار پورتفولیو است و تجربه یا نتیجهٔ واقعی را توصیف نمی‌کند. از پنل محلی می‌توانید آن را ویرایش یا حذف کنید.", "en": "This card only demonstrates the portfolio layout; it does not describe a real project or outcome. Edit or remove it in the local editor." },
+      "isPlaceholder": true,
+      "visible": true
+    },
+    {
+      "id": "sample-media",
+      "title": { "fa": "روایت تصویری", "en": "Visual narrative" },
+      "summary": { "fa": "قالب نمایشی برای جایگزینی با نمونهٔ واقعی تدوین یا تولید محتوا.", "en": "Display template for a real editing or content-production example." },
+      "category": "media",
+      "tags": ["Video", "Story"],
+      "cover": "/assets/scene-about.webp",
+      "year": "",
+      "details": { "fa": "این کارت نمایشی است. اطلاعات واقعی، رسانه و شرح کار را از ویرایشگر محلی اضافه کنید یا کارت را حذف کنید.", "en": "This is a display card. Add real details and media in the local editor, or remove it." },
+      "isPlaceholder": true,
+      "visible": true
+    },
+    {
+      "id": "danshyar-ai-telegram",
+      "title": { "fa": "دستیار هوشمند تلگرام دانشیار", "en": "Danshyar AI Telegram Assistant" },
+      "summary": { "fa": "ربات تلگرامی متصل به هوش مصنوعی برای رصد اخبار AI، بررسی موضوعات کسب‌وکار و اقتصاد، و خلاصه‌سازی گزارش‌های انگلیسی به فارسی.", "en": "An AI-connected Telegram bot for following AI news, exploring business and economic topics, and summarizing English reports in Persian." },
+      "category": "ai",
+      "tags": ["دستیار هوشمند", "ربات تلگرام", "AI Assistant", "Telegram Bot"],
+      "cover": "/assets/scene-expertise.webp",
+      "url": "https://t.me/Danshyar_1bot",
+      "year": "",
+      "details": { "fa": "بر اساس معرفی ارائه‌شده برای دانشیار، این ربات بر خبرهای هوش مصنوعی، ابزارها و مدل‌های تازه، موضوعات کسب‌وکار و روندهای اقتصادی تمرکز دارد و خلاصه‌سازی گزارش‌های بلند انگلیسی به فارسی را نیز پیشنهاد می‌کند. متن معرفی ربات به استفاده از ابزارهای جست‌وجوی زنده اشاره دارد. نمونه‌پرسش‌های آن شامل خبرهای AI، وضعیت انویدیا و بازار تراشه‌ها، و ابزارهای تازهٔ بهره‌وری است. پیوند دسترسی: @Danshyar_1bot. تصویر کارت نمایی انتزاعی از بخش فناوری سایت است، نه اسکرین‌شات رابط ربات.", "en": "Based on the description provided for Danshyar, the bot focuses on AI news, new tools and models, business topics, and economic trends, and also presents Persian summaries of long English reports. Its supplied introduction mentions live-search tools. Example prompts include AI news, Nvidia and the chip market, and new productivity tools. Open it at @Danshyar_1bot. The card uses an abstract site visual, not a screenshot of the bot interface." },
+      "isPlaceholder": false,
+      "visible": true
+    },
+    {
+      "id": "sample-writing",
+      "title": { "fa": "پژوهش و نگارش", "en": "Research & writing" },
+      "summary": { "fa": "قالب نمایشی برای پیوند به یک مقاله یا پژوهش قابل‌استناد.", "en": "Display template for linking to a verifiable article or research item." },
+      "category": "writing",
+      "tags": ["Research", "Writing"],
+      "cover": "/assets/scene-contact.webp",
+      "year": "",
+      "details": { "fa": "این کارت مدرک یا مقالهٔ واقعی معرفی نمی‌کند؛ پس از افزودن اطلاعات معتبر، برچسب قالب را از پنل بردارید.", "en": "This card does not represent a real publication. Add verified details, then turn off the template label in the editor." },
+      "isPlaceholder": true,
+      "visible": true
+    },
+    {
+      "id": "sample-motion",
+      "title": { "fa": "گرافیک و موشن", "en": "Graphic & motion" },
+      "summary": { "fa": "قالب نمایشی برای جایگزینی با نمونهٔ واقعی طراحی گرافیک یا موشن.", "en": "Display template for a real graphic or motion-design example." },
+      "category": "motion",
+      "tags": ["Graphic", "Motion"],
+      "cover": "/assets/scene-cover.webp",
+      "year": "",
+      "details": { "fa": "برای انتشار، تصویر و توضیح دقیق کار خود را وارد کنید یا این کارت نمایشی را حذف کنید.", "en": "For publication, add an accurate image and description, or remove this display card." },
+      "isPlaceholder": true,
+      "visible": true
+    }
+  ],
+  "articles": []
+}
