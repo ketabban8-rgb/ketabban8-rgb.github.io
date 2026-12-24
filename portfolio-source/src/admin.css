@@ -1,0 +1,51 @@
+.admin-auth-shell { background: #eae8e0; }
+.admin-auth-shell .admin-auth-header { min-height: 76px; }
+.admin-auth-content { display: grid; place-items: center; min-height: calc(100vh - 130px); padding: 38px 18px; background: radial-gradient(ellipse at 15% 10%, rgba(126, 148, 136, .13), transparent 42%), #eae8e0; }
+.admin-auth-card { width: min(100%, 510px); padding: clamp(24px, 5vw, 42px); border: 1px solid rgba(39, 45, 41, .15); background: #faf9f4; box-shadow: 0 28px 80px rgba(30, 37, 33, .09); }
+.admin-auth-mark { display: flex; align-items: center; gap: 9px; margin-bottom: 28px; color: #53685d; font-size: 10px; }
+.admin-auth-mark svg { flex: 0 0 auto; }
+.admin-auth-card .eyebrow { font-size: 8px; }
+.admin-auth-card h1 { margin: 12px 0 10px; color: #202723; font-size: clamp(25px, 6vw, 34px); font-weight: 500; letter-spacing: -.04em; }
+.admin-auth-intro { margin: 0 0 21px; color: #777f77; font-size: 11px; line-height: 1.9; }
+.admin-auth-form { display: grid; gap: 15px; }
+.admin-auth-form label { display: grid; gap: 7px; color: #737a73; font-size: 9px; }
+.admin-auth-form input { width: 100%; min-height: 42px; padding: 8px 11px; border: 1px solid rgba(38, 46, 41, .19); outline: 0; background: #fffefa; color: #303732; font-size: 12px; }
+.admin-auth-form input:focus { border-color: #748980; box-shadow: 0 0 0 3px rgba(116, 137, 128, .12); }
+.admin-auth-submit { width: 100%; min-height: 43px; margin-top: 4px; }
+.admin-auth-submit:disabled, .admin-save-actions button:disabled, .admin-signout:disabled { opacity: .52; cursor: not-allowed; }
+.admin-link-button { justify-self: start; padding: 3px 0; border: 0; background: transparent; color: #5d7469; font-size: 10px; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.admin-link-button:hover { color: #273a32; }
+.admin-auth-switch { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 21px; }
+.admin-auth-switch button { min-height: 33px; padding: 0 11px; border: 1px solid rgba(38, 46, 41, .2); background: transparent; color: #58635b; font-size: 9px; cursor: pointer; }
+.admin-auth-switch button.is-active { color: #f4f1e9; background: #25312c; }
+.admin-auth-message { display: flex; align-items: flex-start; gap: 9px; margin-top: 16px; padding: 11px 12px; border: 1px solid #c6d5c7; background: #edf3ed; color: #4b7057; font-size: 10px; line-height: 1.8; }
+.admin-auth-message svg { flex: 0 0 auto; margin-top: 2px; }
+.admin-auth-message.is-error { border-color: #e6c3b6; background: #fbefeb; color: #8c4b3c; }
+.admin-auth-footnote { margin: 21px 0 0; padding-top: 15px; border-top: 1px solid rgba(34, 42, 37, .12); color: #858b84; font-size: 9px; line-height: 1.8; }
+.admin-auth-loading { display: grid; justify-items: center; padding: 28px 0; color: #727a72; font-size: 10px; }
+.admin-auth-loading p { margin-bottom: 0; }
+.admin-secure-note { display: flex; align-items: center; gap: 10px; max-width: 1300px; margin: 20px auto 0; padding: 12px 15px; border: 1px solid #c8d6cc; background: #eef3ed; color: #52685a; font-size: 9px; line-height: 1.8; }
+.admin-secure-note > svg { flex: 0 0 auto; }
+.admin-expiry { flex: 0 0 auto; margin-inline-start: auto; color: #69776c; font-size: 8px; white-space: nowrap; }
+.admin-signout { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 32px; padding: 0 10px; border: 1px solid rgba(235, 238, 231, .3); background: transparent; color: #f1efe8; font-size: 9px; cursor: pointer; }
+.admin-signout:hover { border-color: rgba(235, 238, 231, .75); color: #fffdf7; }
+.admin-save-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; }
+.admin-save-actions .admin-back-link { order: 0; }
+.admin-save-actions .admin-primary { order: 1; }
+
+@media (max-width: 1050px) {
+  .admin-secure-note { margin-inline: 24px; }
+}
+@media (max-width: 760px) {
+  .admin-auth-header { min-height: 64px !important; padding-inline: 14px; }
+  .admin-auth-header .admin-preview-link { font-size: 0; }
+  .admin-auth-header .admin-preview-link svg { width: 17px; height: 17px; }
+  .admin-auth-content { min-height: calc(100svh - 113px); padding: 20px 13px; }
+  .admin-auth-card { padding: 23px 18px; }
+  .admin-auth-mark { margin-bottom: 20px; }
+  .admin-secure-note { align-items: flex-start; flex-wrap: wrap; margin: 13px 13px 0; padding: 10px; gap: 8px; }
+  .admin-expiry { margin-inline-start: 27px; }
+  .admin-save-actions { gap: 8px; }
+  .admin-save-actions .admin-back-link { display: none; }
+  .admin-save-actions .admin-primary { min-height: 34px; padding-inline: 9px; font-size: 8px; }
+}

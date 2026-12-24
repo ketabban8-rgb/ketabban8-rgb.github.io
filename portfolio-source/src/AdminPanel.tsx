@@ -1,4 +1,4 @@
-import { useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import {
   ArrowDownToLine,
   ArrowLeft,
@@ -7,37 +7,43 @@ import {
   CircleAlert,
   FileJson2,
   FolderKanban,
+  LogOut,
   Plus,
-  RotateCcw,
   Save,
   Settings2,
+  ShieldCheck,
   Trash2,
   Upload,
   X,
 } from "lucide-react";
 import { isContentData, type ContentData, type Locale, type Localized, type Project } from "./types";
 
-const DRAFT_KEY = "veisi-static-portfolio-draft-v1";
+const BASE = import.meta.env.BASE_URL;
 type Tab = "projects" | "profile" | "data";
 
 function blankProject(categories: ContentData["categories"]): Project {
   return {
-      id: `project-${Date.now()}`,
-      title: { fa: "عنوان پروژه", en: "Project title" },
-      summary: { fa: "خلاصهٔ کوتاه پروژه", en: "Short project summary" },
-      category: categories[0]?.id ?? "web",
-      tags: [],
-      cover: "/assets/scene-work.webp",
-      video: "",
-      url: "",
-      year: "",
-      details: { fa: "توضیحات پروژه", en: "Project details" },
-      isPlaceholder: false,
+    id: typeof crypto !== "undefined" && "randomUUID" in crypto ? `project-${crypto.randomUUID()}` : `project-${Date.now()}`,
+    title: { fa: "عنوان پروژه", en: "Project title" },
+    summary: { fa: "خلاصهٔ کوتاه پروژه", en: "Short project summary" },
+    category: categories[0]?.id ?? "web",
+    tags: [],
+    cover: "/assets/scene-work.webp",
+    video: "",
+    url: "",
+    year: "",
+    details: { fa: "توضیحات پروژه", en: "Project details" },
+    isPlaceholder: false,
     visible: true,
   };
 }
 
-function LocalizedField({ label, value, onChange, multiline = false }: { label: string; value: Localized; onChange: (locale: Locale, next: string) => void; multiline?: boolean }) {
+function LocalizedField({ label, value, onChange, multiline = false }: {
+  label: string;
+  value: Localized;
+  onChange: (locale: Locale, next: string) => void;
+  multiline?: boolean;
+}) {
   return (
     <fieldset className="localized-field">
       <legend>{label}</legend>
@@ -47,137 +53,180 @@ function LocalizedField({ label, value, onChange, multiline = false }: { label: 
   );
 }
 
-function ProjectEditor({ project, categories, onSave, onCancel }: { project: Project; categories: ContentData["categories"]; onSave: (project: Project) => void; onCancel: () => void }) {
+function ProjectEditor({ project, categories, locale, onSave, onCancel }: {
+  project: Project;
+  categories: ContentData["categories"];
+  locale: Locale;
+  onSave: (project: Project) => void;
+  onCancel: () => void;
+}) {
   const [draft, setDraft] = useState<Project>(project);
-  const setLocalized = (field: "title" | "summary" | "details", locale: Locale, value: string) => {
-    setDraft((current) => ({ ...current, [field]: { ...current[field], [locale]: value } }));
+  const fa = locale === "fa";
+  const setLocalized = (field: "title" | "summary" | "details", language: Locale, value: string) => {
+    setDraft((current) => ({ ...current, [field]: { ...current[field], [language]: value } }));
   };
-  const fa = true;
+
   return (
-    <form className="admin-form" onSubmit={(event) => { event.preventDefault(); onSave({ ...draft, id: draft.id.trim() || `project-${Date.now()}`, video: draft.video?.trim() || undefined, url: draft.url?.trim() || undefined }); }}>
-      <div className="admin-form-title"><div><small>{fa ? "جزئیات پروژه" : "PROJECT DETAILS"}</small><h3>{project.id.startsWith("project-") ? "پروژهٔ تازه" : "ویرایش پروژه"}</h3></div><button className="icon-button" type="button" onClick={onCancel} aria-label="بستن"><X size={18} /></button></div>
-      <LocalizedField label="عنوان" value={draft.title} onChange={(locale, value) => setLocalized("title", locale, value)} />
-      <LocalizedField label="خلاصه" value={draft.summary} onChange={(locale, value) => setLocalized("summary", locale, value)} multiline />
-      <LocalizedField label="توضیحات کامل" value={draft.details} onChange={(locale, value) => setLocalized("details", locale, value)} multiline />
+    <form className="admin-form" onSubmit={(event) => {
+      event.preventDefault();
+      onSave({ ...draft, id: draft.id.trim() || `project-${Date.now()}`, video: draft.video?.trim() || undefined, url: draft.url?.trim() || undefined });
+    }}>
+      <div className="admin-form-title"><div><small>{fa ? "جزئیات پروژه" : "PROJECT DETAILS"}</small><h3>{fa ? (project.id.startsWith("project-") ? "پروژهٔ تازه" : "ویرایش پروژه") : (project.id.startsWith("project-") ? "New project" : "Edit project")}</h3></div><button className="icon-button" type="button" onClick={onCancel} aria-label={fa ? "بستن" : "Close"}><X size={18} /></button></div>
+      <LocalizedField label={fa ? "عنوان" : "Title"} value={draft.title} onChange={(language, value) => setLocalized("title", language, value)} />
+      <LocalizedField label={fa ? "خلاصه" : "Summary"} value={draft.summary} onChange={(language, value) => setLocalized("summary", language, value)} multiline />
+      <LocalizedField label={fa ? "توضیحات کامل" : "Full details"} value={draft.details} onChange={(language, value) => setLocalized("details", language, value)} multiline />
       <div className="admin-field-grid">
-        <label className="admin-field"><span>دسته</span><select value={draft.category} onChange={(event) => setDraft((current) => ({ ...current, category: event.target.value }))}>{categories.map((item) => <option value={item.id} key={item.id}>{item.label.fa}</option>)}</select></label>
-        <label className="admin-field"><span>سال (اختیاری)</span><input value={draft.year} onChange={(event) => setDraft((current) => ({ ...current, year: event.target.value }))} placeholder="مثلاً ۱۴۰۴" /></label>
+        <label className="admin-field"><span>{fa ? "دسته" : "Category"}</span><select value={draft.category} onChange={(event) => setDraft((current) => ({ ...current, category: event.target.value }))}>{categories.map((item) => <option value={item.id} key={item.id}>{item.label[locale] || item.label.fa}</option>)}</select></label>
+        <label className="admin-field"><span>{fa ? "سال (اختیاری)" : "Year (optional)"}</span><input value={draft.year} onChange={(event) => setDraft((current) => ({ ...current, year: event.target.value }))} placeholder={fa ? "مثلاً ۱۴۰۴" : "e.g. 2026"} /></label>
       </div>
-      <label className="admin-field"><span>مسیر تصویر یا نشانی عمومی</span><input dir="ltr" value={draft.cover} onChange={(event) => setDraft((current) => ({ ...current, cover: event.target.value }))} placeholder="/assets/scene-work.webp" /></label>
-      <label className="admin-field"><span>مسیر ویدئو (اختیاری)</span><input dir="ltr" value={draft.video ?? ""} onChange={(event) => setDraft((current) => ({ ...current, video: event.target.value }))} placeholder="/assets/sample.mp4" /><small className="admin-field-hint">ابتدا فایل را در مخزن GitHub در `public/assets/` بارگذاری کنید؛ این پنل فایل رسانه را آپلود نمی‌کند.</small></label>
-      <label className="admin-field"><span>پیوند عمومی پروژه (اختیاری)</span><input type="url" dir="ltr" value={draft.url ?? ""} onChange={(event) => setDraft((current) => ({ ...current, url: event.target.value }))} placeholder="https://t.me/username" /></label>
-      <label className="admin-field"><span>برچسب‌ها (با ویرگول جدا شوند)</span><input dir="ltr" value={draft.tags.join(", ")} onChange={(event) => setDraft((current) => ({ ...current, tags: event.target.value.split(",").map((tag) => tag.trim()).filter(Boolean) }))} placeholder="UI / UX, Web" /></label>
+      <label className="admin-field"><span>{fa ? "مسیر تصویر یا نشانی عمومی" : "Image path or public URL"}</span><input dir="ltr" value={draft.cover} onChange={(event) => setDraft((current) => ({ ...current, cover: event.target.value }))} placeholder="/assets/scene-work.webp" /></label>
+      <label className="admin-field"><span>{fa ? "مسیر ویدئو (اختیاری)" : "Video path (optional)"}</span><input dir="ltr" value={draft.video ?? ""} onChange={(event) => setDraft((current) => ({ ...current, video: event.target.value }))} placeholder="/assets/sample.mp4" /><small className="admin-field-hint">{fa ? "فایل رسانه را ابتدا در GitHub و پوشهٔ public/assets/ قرار دهید؛ پنل رسانه را آپلود نمی‌کند." : "Upload media to GitHub under public/assets/ first; this panel does not upload files."}</small></label>
+      <label className="admin-field"><span>{fa ? "پیوند عمومی پروژه (اختیاری)" : "Project URL (optional)"}</span><input type="url" dir="ltr" value={draft.url ?? ""} onChange={(event) => setDraft((current) => ({ ...current, url: event.target.value }))} placeholder="https://example.com" /></label>
+      <label className="admin-field"><span>{fa ? "برچسب‌ها (با ویرگول جدا شوند)" : "Tags (comma-separated)"}</span><input dir="ltr" value={draft.tags.join(", ")} onChange={(event) => setDraft((current) => ({ ...current, tags: event.target.value.split(",").map((tag) => tag.trim()).filter(Boolean) }))} placeholder="UI / UX, Web" /></label>
       <div className="admin-checks">
-        <label><input type="checkbox" checked={draft.visible} onChange={(event) => setDraft((current) => ({ ...current, visible: event.target.checked }))} /> نمایش در سایت</label>
-        <label><input type="checkbox" checked={draft.isPlaceholder} onChange={(event) => setDraft((current) => ({ ...current, isPlaceholder: event.target.checked }))} /> نمایش برچسب «قالب نمونه»</label>
+        <label><input type="checkbox" checked={draft.visible} onChange={(event) => setDraft((current) => ({ ...current, visible: event.target.checked }))} />{fa ? "نمایش در سایت" : "Show on website"}</label>
+        <label><input type="checkbox" checked={draft.isPlaceholder} onChange={(event) => setDraft((current) => ({ ...current, isPlaceholder: event.target.checked }))} />{fa ? "نمایش برچسب قالب نمونه" : "Mark as sample template"}</label>
       </div>
-      <div className="admin-form-actions"><button className="admin-primary" type="submit"><Save size={16} />ذخیره در پیش‌نویس</button><button className="admin-secondary" type="button" onClick={onCancel}>انصراف</button></div>
+      <div className="admin-form-actions"><button className="admin-primary" type="submit"><Check size={16} />{fa ? "اعمال در پیش‌نویس" : "Apply to draft"}</button><button className="admin-secondary" type="button" onClick={onCancel}>{fa ? "انصراف" : "Cancel"}</button></div>
     </form>
   );
 }
 
-export function AdminPanel({ content, onChange, onToggleLocale, locale }: { content: ContentData; onChange: (next: ContentData) => void; onToggleLocale: () => void; locale: Locale }) {
+export function AdminPanel({ content, onSave, onSignOut, onToggleLocale, locale, saveBusy, expiresAt }: {
+  content: ContentData;
+  onSave: (next: ContentData) => Promise<void>;
+  onSignOut: () => Promise<void>;
+  onToggleLocale: () => void;
+  locale: Locale;
+  saveBusy: boolean;
+  expiresAt: string | null;
+}) {
+  const [draft, setDraft] = useState<ContentData>(content);
   const [tab, setTab] = useState<Tab>("projects");
   const [editing, setEditing] = useState<Project | null>(null);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const fileInput = useRef<HTMLInputElement>(null);
-  const dir = locale === "fa" ? "rtl" : "ltr";
+  const fa = locale === "fa";
+  const dir = fa ? "rtl" : "ltr";
+  const dirty = JSON.stringify(draft) !== JSON.stringify(content);
+
+  useEffect(() => setDraft(content), [content]);
 
   const updateProject = (next: Project) => {
-    const exists = content.projects.some((item) => item.id === next.id);
-    const projects = exists ? content.projects.map((item) => item.id === next.id ? next : item) : [next, ...content.projects];
-    onChange({ ...content, projects });
+    const exists = draft.projects.some((item) => item.id === next.id);
+    const projects = exists ? draft.projects.map((item) => item.id === next.id ? next : item) : [next, ...draft.projects];
+    setDraft((current) => ({ ...current, projects }));
     setEditing(null);
-    setNotice("پیش‌نویس همین مرورگر به‌روز شد.");
+    setNotice(fa ? "تغییر در پیش‌نویس اعمال شد؛ برای انتشار «ذخیره در سایت» را بزنید." : "Draft updated. Select Save to website to publish it.");
+    setError("");
   };
+
   const removeProject = (id: string) => {
-    if (!window.confirm("این کارت از پیش‌نویس همین مرورگر حذف شود؟")) return;
-    onChange({ ...content, projects: content.projects.filter((item) => item.id !== id) });
-    setNotice("کارت از پیش‌نویس حذف شد.");
+    if (!window.confirm(fa ? "این پروژه از محتوای آمادهٔ ذخیره حذف شود؟" : "Remove this project from the pending changes?")) return;
+    setDraft((current) => ({ ...current, projects: current.projects.filter((item) => item.id !== id) }));
+    setNotice(fa ? "پروژه از پیش‌نویس حذف شد؛ حذف نهایی پس از ذخیره انجام می‌شود." : "Project removed from draft. It is deleted after saving.");
+    setError("");
   };
+
   const patchSiteText = (field: "name" | "role" | "about", language: Locale, value: string) => {
-    onChange({ ...content, site: { ...content.site, [field]: { ...content.site[field], [language]: value } } });
+    setDraft((current) => ({ ...current, site: { ...current.site, [field]: { ...current.site[field], [language]: value } } }));
   };
+
+  const save = async () => {
+    setNotice("");
+    setError("");
+    try {
+      await onSave(draft);
+      setNotice(fa ? "محتوا با موفقیت در Supabase ذخیره و برای بازدیدکنندگان منتشر شد." : "Saved to Supabase and published to visitors.");
+    } catch (issue) {
+      setError(issue instanceof Error ? issue.message : (fa ? "ذخیره انجام نشد." : "Save failed."));
+    }
+  };
+
   const exportJson = () => {
-    const blob = new Blob([`${JSON.stringify(content, null, 2)}\n`], { type: "application/json;charset=utf-8" });
+    const blob = new Blob([`${JSON.stringify(draft, null, 2)}\n`], { type: "application/json;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
     link.download = "content.json";
     link.click();
     URL.revokeObjectURL(url);
-    setNotice("فایل content.json آمادهٔ بارگیری شد.");
+    setNotice(fa ? "فایل JSON محتوای پیش‌نویس آمادهٔ بارگیری شد." : "Draft JSON is ready to download.");
     setError("");
   };
+
   const importJson = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
     try {
       const parsed: unknown = JSON.parse(await file.text());
-      if (!isContentData(parsed)) throw new Error("ساختار فایل با قالب content.json این سایت سازگار نیست.");
-      onChange(parsed);
-      setNotice("محتوای فایل وارد پیش‌نویس همین مرورگر شد.");
+      if (!isContentData(parsed)) throw new Error(fa ? "ساختار فایل با قالب content.json سازگار نیست." : "The file does not match the site's content schema.");
+      setDraft(parsed);
+      setNotice(fa ? "فایل به پیش‌نویس وارد شد؛ برای انتشار آن را ذخیره کنید." : "Imported into draft. Save it to publish.");
       setError("");
     } catch (issue) {
-      setError(issue instanceof Error ? issue.message : "فایل JSON خوانده نشد.");
+      setError(issue instanceof Error ? issue.message : (fa ? "فایل JSON خوانده نشد." : "Could not read JSON file."));
     } finally {
       event.target.value = "";
     }
   };
-  const resetDraft = () => {
-    if (!window.confirm("پیش‌نویس این مرورگر پاک و محتوای منتشرشده دوباره بارگذاری شود؟")) return;
-    window.localStorage.removeItem(DRAFT_KEY);
-    window.location.reload();
+
+  const discardChanges = () => {
+    if (!dirty || window.confirm(fa ? "همهٔ تغییرات ذخیره‌نشده کنار گذاشته شوند؟" : "Discard all unsaved changes?")) {
+      setDraft(content);
+      setEditing(null);
+      setNotice(fa ? "پیش‌نویس دوباره با نسخهٔ فعلی پایگاه‌داده هماهنگ شد." : "Draft restored from the current database version.");
+      setError("");
+    }
   };
 
   const tabs: { id: Tab; label: string; icon: typeof FolderKanban }[] = [
-    { id: "projects", label: "پروژه‌ها", icon: FolderKanban },
-    { id: "profile", label: "معرفی و تماس", icon: Settings2 },
-    { id: "data", label: "ورود و خروج JSON", icon: FileJson2 },
+    { id: "projects", label: fa ? "پروژه‌ها" : "Projects", icon: FolderKanban },
+    { id: "profile", label: fa ? "معرفی و تماس" : "Profile & contact", icon: Settings2 },
+    { id: "data", label: fa ? "ورود و خروج JSON" : "JSON import / export", icon: FileJson2 },
   ];
+  const expiryLabel = expiresAt ? new Date(expiresAt).toLocaleTimeString(fa ? "fa-IR" : "en-US", { hour: "2-digit", minute: "2-digit" }) : "—";
 
   return (
     <main className="admin-shell" dir={dir}>
       <header className="admin-header">
-        <a className="admin-brand" href="#home"><span className="mark-box">MV</span><span><small>ADMIN PANEL</small><strong>{locale === "fa" ? "پنل مدیریت" : "Admin Panel"}</strong></span></a>
-        <div className="admin-header-actions"><a href="#home" className="admin-preview-link">{locale === "fa" ? "بازگشت به سایت" : "Back to site"}<ArrowUpRight size={15} /></a><button className="admin-locale" type="button" onClick={onToggleLocale}>{locale === "fa" ? "EN" : "فا"}</button></div>
+        <a className="admin-brand" href={BASE}><span className="mark-box">MV</span><span><small>ADMIN PANEL</small><strong>{fa ? "پنل مدیریت" : "Admin Panel"}</strong></span></a>
+        <div className="admin-header-actions">
+          <a href={BASE} className="admin-preview-link">{fa ? "بازگشت به سایت" : "Back to site"}<ArrowUpRight size={15} /></a>
+          <button className="admin-locale" type="button" onClick={onToggleLocale}>{fa ? "EN" : "فا"}</button>
+          <button className="admin-signout" type="button" onClick={() => void onSignOut()} disabled={saveBusy}><LogOut size={15} />{fa ? "خروج" : "Sign out"}</button>
+        </div>
       </header>
-      <div className="admin-security-note"><CircleAlert size={18} /><div><strong>این پنل ورود امن ندارد.</strong><span>هر بازدیدکننده می‌تواند این صفحه را باز کند، اما پیش‌نویس فقط در همان مرورگر ذخیره می‌شود و سایت عمومی را تغییر نمی‌دهد. انتشار واقعی فقط با حساب GitHub دارای دسترسی به مخزن انجام می‌شود؛ رمز یا توکن را در این سایت وارد نکنید.</span></div></div>
+
+      <div className="admin-secure-note"><ShieldCheck size={17} /><span>{fa ? "ویرایش‌ها در Supabase ذخیره می‌شوند؛ مجوز نوشتن با RLS و نشست چهار‌ساعته در پایگاه‌داده کنترل می‌شود." : "Edits are saved to Supabase. Database RLS and a four-hour server-side session authorize writes."}</span><span className="admin-expiry">{fa ? "انقضا" : "Expires"}: {expiryLabel}</span></div>
+
       <div className="admin-layout">
-        <aside className="admin-sidebar"><small className="admin-side-label">ابزارها</small>{tabs.map(({ id, label, icon: Icon }) => <button key={id} className={tab === id ? "admin-tab is-active" : "admin-tab"} onClick={() => { setTab(id); setEditing(null); }} type="button"><Icon size={17} strokeWidth={1.7} />{label}</button>)}<div className="admin-sidebar-foot"><span className="save-indicator"><span />ذخیرهٔ محلی فعال</span><small>ذخیره‌سازی خودکار در مرورگر فعلی</small></div></aside>
+        <aside className="admin-sidebar"><small className="admin-side-label">{fa ? "ابزارها" : "TOOLS"}</small>{tabs.map(({ id, label, icon: Icon }) => <button key={id} className={tab === id ? "admin-tab is-active" : "admin-tab"} onClick={() => { setTab(id); setEditing(null); }} type="button"><Icon size={17} strokeWidth={1.7} />{label}</button>)}<div className="admin-sidebar-foot"><span className="save-indicator"><span />{dirty ? (fa ? "تغییر ذخیره‌نشده" : "Unsaved changes") : (fa ? "همگام با سایت" : "In sync")}</span><small>{fa ? "ذخیره فقط با اقدام صریح شما انجام می‌شود." : "Changes are saved only when you choose Save."}</small></div></aside>
         <section className="admin-main">
-          <div className="admin-title-row"><div><p className="eyebrow eyebrow--ink"><span className="eyebrow-line" />محتوای عمومی</p><h1>{tab === "projects" ? "مدیریت پروژه‌ها" : tab === "profile" ? "معرفی و تماس" : "انتقال محتوا"}</h1><p className="admin-intro">{tab === "projects" ? "عنوان، توضیح، دسته و تصویر کارت‌ها را در دو زبان ویرایش کنید." : tab === "profile" ? "نام، معرفی کوتاه و متن بخش درباره را به فارسی و انگلیسی تغییر دهید." : "پیش‌نویس را به JSON تبدیل کنید یا فایل منتشرشده را در مرورگر بارگذاری کنید."}</p></div><a href="#home" className="admin-back-link"><ArrowLeft size={16} />پیش‌نمایش سایت</a></div>
-          {(notice || error) && <div className={error ? "admin-feedback is-error" : "admin-feedback"} role="status">{error ? <CircleAlert size={16} /> : <Check size={16} />}{error || notice}<button type="button" onClick={() => { setNotice(""); setError(""); }} aria-label="بستن"><X size={14} /></button></div>}
+          <div className="admin-title-row"><div><p className="eyebrow eyebrow--ink"><span className="eyebrow-line" />{fa ? "محتوای عمومی" : "PUBLIC CONTENT"}</p><h1>{tab === "projects" ? (fa ? "مدیریت پروژه‌ها" : "Manage projects") : tab === "profile" ? (fa ? "معرفی و تماس" : "Profile & contact") : (fa ? "انتقال محتوا" : "Content transfer")}</h1><p className="admin-intro">{tab === "projects" ? (fa ? "عنوان، توضیح، دسته و رسانهٔ کارت‌ها را در دو زبان ویرایش کنید." : "Edit project titles, descriptions, categories, and media in both languages.") : tab === "profile" ? (fa ? "نام، معرفی، راه‌های تماس و متن بخش درباره را تغییر دهید." : "Edit the name, introduction, contact details, and about section.") : (fa ? "فایل JSON را وارد/صادر کنید؛ ذخیرهٔ نهایی فقط پس از تأیید شماست." : "Import or export JSON. Final changes are saved only after your confirmation.")}</p></div>
+            <div className="admin-save-actions"><a href={`${BASE}#work`} className="admin-back-link"><ArrowLeft size={16} />{fa ? "پیش‌نمایش سایت" : "Preview site"}</a><button type="button" className="admin-primary" onClick={() => void save()} disabled={!dirty || saveBusy}><Save size={15} />{saveBusy ? (fa ? "در حال ذخیره…" : "Saving…") : (fa ? "ذخیره در سایت" : "Save to website")}</button></div>
+          </div>
+          {(notice || error) && <div className={error ? "admin-feedback is-error" : "admin-feedback"} role="status">{error ? <CircleAlert size={16} /> : <Check size={16} />}{error || notice}<button type="button" onClick={() => { setNotice(""); setError(""); }} aria-label={fa ? "بستن" : "Close"}><X size={14} /></button></div>}
 
           {tab === "projects" && (editing ? (
-            <ProjectEditor key={editing.id} project={editing} categories={content.categories} onSave={updateProject} onCancel={() => setEditing(null)} />
+            <ProjectEditor key={editing.id} project={editing} categories={draft.categories} locale={locale} onSave={updateProject} onCancel={() => setEditing(null)} />
           ) : (
-            <div className="admin-projects-card"><div className="admin-card-heading"><div><small>{content.projects.length} مورد</small><h2>فهرست پروژه‌ها</h2></div><button type="button" className="admin-primary" onClick={() => setEditing(blankProject(content.categories))}><Plus size={17} />پروژهٔ جدید</button></div>
-              <div className="admin-project-list">{content.projects.length ? content.projects.map((project, index) => <div className="admin-project-row" key={project.id}><span className="admin-project-number">{String(index + 1).padStart(2, "0")}</span><img src={project.cover.startsWith("http") ? project.cover : `${import.meta.env.BASE_URL}${project.cover.replace(/^\/+/, "")}`} alt="" /><div className="admin-project-title"><strong>{project.title.fa || project.title.en}</strong><small>{content.categories.find((item) => item.id === project.category)?.label.fa ?? project.category}{project.isPlaceholder ? " · قالب نمونه" : ""}{!project.visible ? " · پنهان" : ""}</small></div><button type="button" className="admin-secondary admin-edit-button" onClick={() => setEditing(project)}>ویرایش</button><button type="button" className="admin-delete-button" onClick={() => removeProject(project.id)} aria-label="حذف پروژه"><Trash2 size={16} /></button></div>) : <div className="empty-state"><p>هنوز پروژه‌ای ثبت نشده است.</p></div>}</div>
-              <p className="admin-note">کارت‌های نمایشی برچسب «قالب نمونه» دارند؛ قبل از انتشار، آن‌ها را با اطلاعات واقعی جایگزین یا حذف کنید.</p>
+            <div className="admin-projects-card"><div className="admin-card-heading"><div><small>{draft.projects.length} {fa ? "مورد" : "items"}</small><h2>{fa ? "فهرست پروژه‌ها" : "Project list"}</h2></div><button type="button" className="admin-primary" onClick={() => setEditing(blankProject(draft.categories))}><Plus size={17} />{fa ? "پروژهٔ جدید" : "New project"}</button></div>
+              <div className="admin-project-list">{draft.projects.length ? draft.projects.map((project, index) => <div className="admin-project-row" key={project.id}><span className="admin-project-number">{String(index + 1).padStart(2, "0")}</span><img src={project.cover.startsWith("http") ? project.cover : `${BASE}${project.cover.replace(/^\/+/, "")}`} alt="" /><div className="admin-project-title"><strong>{project.title[locale] || project.title.fa || project.title.en}</strong><small>{draft.categories.find((item) => item.id === project.category)?.label[locale] ?? project.category}{project.isPlaceholder ? (fa ? " · قالب نمونه" : " · sample") : ""}{!project.visible ? (fa ? " · پنهان" : " · hidden") : ""}</small></div><button type="button" className="admin-secondary admin-edit-button" onClick={() => setEditing(project)}>{fa ? "ویرایش" : "Edit"}</button><button type="button" className="admin-delete-button" onClick={() => removeProject(project.id)} aria-label={fa ? "حذف پروژه" : "Delete project"}><Trash2 size={16} /></button></div>) : <div className="empty-state"><p>{fa ? "هنوز پروژه‌ای ثبت نشده است." : "No projects have been added yet."}</p></div>}</div>
+              <p className="admin-note">{fa ? "حذف و ویرایش پس از زدن دکمهٔ «ذخیره در سایت» در پایگاه‌داده اعمال می‌شود." : "Edits and deletions reach the database only after you select Save to website."}</p>
             </div>
           ))}
 
-          {tab === "profile" && <div className="admin-profile-card"><LocalizedField label="نام نمایشی" value={content.site.name} onChange={(language, value) => patchSiteText("name", language, value)} /><LocalizedField label="زیرعنوان صفحهٔ اصلی" value={content.site.role} onChange={(language, value) => patchSiteText("role", language, value)} multiline /><LocalizedField label="معرفی کوتاه" value={content.site.about} onChange={(language, value) => patchSiteText("about", language, value)} multiline /><label className="admin-field"><span>شمارهٔ تماس عمومی</span><input type="tel" dir="ltr" value={content.site.phone ?? ""} onChange={(event) => onChange({ ...content, site: { ...content.site, phone: event.target.value } })} placeholder="09905232745" /></label><label className="admin-field"><span>آیدی تلگرام</span><input dir="ltr" value={content.site.telegram ?? ""} onChange={(event) => onChange({ ...content, site: { ...content.site, telegram: event.target.value } })} placeholder="@username" /></label><label className="admin-field"><span>آیدی یا پیوند Instagram (اختیاری)</span><input dir="ltr" value={content.site.instagram ?? ""} onChange={(event) => onChange({ ...content, site: { ...content.site, instagram: event.target.value } })} placeholder="@username" /></label><label className="admin-field"><span>آدرس ایمیل عمومی (اختیاری)</span><input type="email" dir="ltr" value={content.site.email} onChange={(event) => onChange({ ...content, site: { ...content.site, email: event.target.value } })} placeholder="name@example.com" /></label><p className="admin-note">شماره و راه‌های تماسِ ثبت‌شده عمومی می‌شوند. فرم ایستا پیام را ذخیره نمی‌کند؛ برای انتشار، JSON را از بخش داده‌ها دریافت و در مخزن GitHub جایگزین کنید.</p></div>}
+          {tab === "profile" && <div className="admin-profile-card"><LocalizedField label={fa ? "نام نمایشی" : "Display name"} value={draft.site.name} onChange={(language, value) => patchSiteText("name", language, value)} /><LocalizedField label={fa ? "زیرعنوان صفحهٔ اصلی" : "Homepage subtitle"} value={draft.site.role} onChange={(language, value) => patchSiteText("role", language, value)} multiline /><LocalizedField label={fa ? "معرفی کوتاه" : "Introduction"} value={draft.site.about} onChange={(language, value) => patchSiteText("about", language, value)} multiline /><label className="admin-field"><span>{fa ? "شمارهٔ تماس عمومی" : "Public phone"}</span><input type="tel" dir="ltr" value={draft.site.phone ?? ""} onChange={(event) => setDraft((current) => ({ ...current, site: { ...current.site, phone: event.target.value } }))} placeholder="09905232745" /></label><label className="admin-field"><span>{fa ? "آیدی تلگرام" : "Telegram handle"}</span><input dir="ltr" value={draft.site.telegram ?? ""} onChange={(event) => setDraft((current) => ({ ...current, site: { ...current.site, telegram: event.target.value } }))} placeholder="@username" /></label><label className="admin-field"><span>Instagram</span><input dir="ltr" value={draft.site.instagram ?? ""} onChange={(event) => setDraft((current) => ({ ...current, site: { ...current.site, instagram: event.target.value } }))} placeholder="@username" /></label><label className="admin-field"><span>{fa ? "ایمیل عمومی (اختیاری)" : "Public email (optional)"}</span><input type="email" dir="ltr" value={draft.site.email} onChange={(event) => setDraft((current) => ({ ...current, site: { ...current.site, email: event.target.value } }))} placeholder="name@example.com" /></label><p className="admin-note">{fa ? "اطلاعات تماس واردشده عمومی می‌شود. فرم سایت پیام را در پایگاه‌داده ذخیره نمی‌کند." : "Contact details entered here become public. The website contact form does not store messages."}</p></div>}
 
-          {tab === "data" && <div className="admin-data-grid"><article className="admin-data-card"><span className="data-card-icon"><ArrowDownToLine size={19} /></span><small>EXPORT</small><h2>خروجی برای GitHub</h2><p>فایل `content.json` حاوی متن‌ها، پروژه‌ها و تنظیمات عمومی فعلی را دانلود کنید.</p><button type="button" className="admin-primary" onClick={exportJson}><ArrowDownToLine size={16} />دانلود content.json</button></article><article className="admin-data-card"><span className="data-card-icon"><Upload size={19} /></span><small>IMPORT</small><h2>ورود فایل JSON</h2><p>فایل معتبر `content.json` را انتخاب کنید تا پیش‌نویس همین مرورگر با آن جایگزین شود.</p><input ref={fileInput} type="file" accept="application/json,.json" hidden onChange={importJson} /><button type="button" className="admin-secondary" onClick={() => fileInput.current?.click()}><Upload size={16} />انتخاب فایل</button></article><article className="admin-data-card admin-data-card--wide"><span className="data-card-icon"><RotateCcw size={19} /></span><small>RESET</small><h2>بازگشت به نسخهٔ مخزن</h2><p>پیش‌نویس ذخیره‌شده در همین مرورگر پاک می‌شود و محتوای فعلی `public/data/content.json` دوباره بارگذاری خواهد شد. فایل مخزن تغییر نمی‌کند.</p><button type="button" className="admin-secondary" onClick={resetDraft}><RotateCcw size={16} />پاک‌کردن پیش‌نویس این مرورگر</button></article></div>}
-          {tab === "data" && (
-            <div className="admin-publish-guide">
-              <p className="eyebrow eyebrow--ink"><span className="eyebrow-line" />انتشار بدون برنامه‌نویسی</p>
-              <h2>چطور خودم نمونه‌کار را منتشر کنم؟</h2>
-              <ol>
-                <li>تصویر یا ویدئو را در مخزن GitHub، پوشهٔ public/assets/، با گزینهٔ Add file → Upload files بارگذاری و Commit کنید.</li>
-                <li>مشخصات پروژه را از تب «پروژه‌ها» ثبت کنید و مسیر فایل مانند /assets/sample.mp4 را در فرم بگذارید.</li>
-                <li>از همین صفحه content.json را دانلود کنید و محتوای public/data/content.json را در GitHub با آن جایگزین و Commit کنید.</li>
-                <li>در GitHub → Actions صبر کنید اجرای Build سبز شود؛ سپس سایت خودکار به‌روز است.</li>
-              </ol>
-              <p className="admin-note">ذخیره در این پنل فقط پیش‌نویس مرورگر شماست. مخزن و فایل‌های رسانه فقط از حساب GitHub دارای دسترسی تغییر می‌کنند.</p>
-            </div>
-          )}
+          {tab === "data" && <>
+            <div className="admin-data-grid"><article className="admin-data-card"><span className="data-card-icon"><ArrowDownToLine size={19} /></span><small>EXPORT</small><h2>{fa ? "پشتیبان JSON" : "JSON backup"}</h2><p>{fa ? "نسخهٔ پیش‌نویس فعلی را برای پشتیبان‌گیری یا ویرایش آفلاین دریافت کنید." : "Download the current draft for backup or offline editing."}</p><button type="button" className="admin-primary" onClick={exportJson}><ArrowDownToLine size={16} />{fa ? "دانلود content.json" : "Download content.json"}</button></article><article className="admin-data-card"><span className="data-card-icon"><Upload size={19} /></span><small>IMPORT</small><h2>{fa ? "ورود نسخهٔ JSON" : "Import JSON"}</h2><p>{fa ? "فایل معتبر را به پیش‌نویس وارد کنید و پس از بازبینی ذخیره کنید." : "Import a valid file into the draft, review it, and then save."}</p><input ref={fileInput} type="file" accept="application/json,.json" hidden onChange={importJson} /><button type="button" className="admin-secondary" onClick={() => fileInput.current?.click()}><Upload size={16} />{fa ? "انتخاب فایل" : "Choose file"}</button></article><article className="admin-data-card admin-data-card--wide"><span className="data-card-icon"><X size={19} /></span><small>DISCARD</small><h2>{fa ? "کنارگذاشتن تغییرات" : "Discard changes"}</h2><p>{fa ? "تمام پیش‌نویس‌های ذخیره‌نشده کنار گذاشته و نسخهٔ فعلی پایگاه‌داده دوباره بارگذاری می‌شود." : "Discard all unsaved edits and restore the current database version."}</p><button type="button" className="admin-secondary" onClick={discardChanges}><X size={16} />{fa ? "بازگردانی پیش‌نویس" : "Restore draft"}</button></article></div>
+            <div className="admin-publish-guide"><p className="eyebrow eyebrow--ink"><span className="eyebrow-line" />{fa ? "رسانه و امنیت" : "MEDIA & SECURITY"}</p><h2>{fa ? "ثبت تغییرات و فایل‌ها" : "Saving content and media"}</h2><ol><li>{fa ? "تغییرات متنی و ساختار پروژه پس از «ذخیره در سایت» مستقیماً در Supabase ثبت و برای بازدیدکنندگان خواندنی می‌شود." : "Text and project changes are stored in Supabase and become public when you select Save to website."}</li><li>{fa ? "تصویر و ویدئو همچنان از مخزن GitHub Pages بارگذاری می‌شود؛ مسیر عمومی فایل را در فرم پروژه درج کنید." : "Images and videos are still uploaded to the GitHub Pages repository; add their public paths to project forms."}</li><li>{fa ? "کنترل دسترسی واقعی در RLS پایگاه‌داده است؛ مخفی‌کردن دکمه در رابط کاربری به‌تنهایی مجوز ایجاد نمی‌کند." : "Database RLS is the enforcement boundary; hiding a button alone does not grant or deny write access."}</li></ol></div>
+          </>}
         </section>
       </div>
-      <footer className="admin-footer"><span>Static / GitHub Pages</span><span>بدون رمز عبور · بدون بک‌اند · پیش‌نویس محلی</span></footer>
+      <footer className="admin-footer"><span>Supabase Auth · RLS</span><span>{fa ? "خروج دسترسی را در پایگاه‌داده باطل می‌کند" : "Sign out revokes server-side access"}</span></footer>
     </main>
   );
 }

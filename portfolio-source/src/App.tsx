@@ -11,18 +11,16 @@ import {
   Search,
   X,
 } from "lucide-react";
-import { AdminPanel } from "./AdminPanel";
 import { blankContent, isContentData, type ContentData, type Locale, type Project } from "./types";
+import { loadPublicContent } from "./lib/contentRepository";
 
-const DRAFT_KEY = "veisi-static-portfolio-draft-v1";
 const LANGUAGE_KEY = "veisi-static-portfolio-language";
 const BASE = import.meta.env.BASE_URL;
 
-type Route = { page: "home" } | { page: "admin" } | { page: "project"; id: string } | { page: "not-found" };
+type Route = { page: "home" } | { page: "project"; id: string } | { page: "not-found" };
 
 function resolveRoute(): Route {
   const hash = window.location.hash;
-  if (hash === "#/admin") return { page: "admin" };
   if (hash.startsWith("#/project/")) return { page: "project", id: decodeURIComponent(hash.slice("#/project/".length)) };
   if (hash.startsWith("#/")) return { page: "not-found" };
   return { page: "home" };
@@ -182,7 +180,7 @@ function Header({ locale, onToggle }: { locale: Locale; onToggle: () => void }) 
       {menuOpen && (
         <nav className="mobile-nav" id="site-menu" aria-label={fa ? "منوی اصلی" : "Main menu"}>
           {navItems.map(([href, label]) => <a href={href} key={href} onClick={() => setMenuOpen(false)}>{label}</a>)}
-          <a className="mobile-nav-admin" href="#/admin" onClick={() => setMenuOpen(false)}>{fa ? "پنل مدیریت / Admin Panel" : "Admin Panel"}</a>
+          <a className="mobile-nav-admin" href={`${BASE}admin/`} onClick={() => setMenuOpen(false)}>{fa ? "پنل مدیریت / Admin Panel" : "Admin Panel"}</a>
         </nav>
       )}
     </header>
@@ -419,7 +417,7 @@ function Footer({ content, locale }: { content: ContentData; locale: Locale }) {
     <footer className="site-footer">
       <a className="footer-brand" href="#home"><span className="mark-box">MV</span><span>{text(locale, content.site.name)}</span></a>
       <p>{fa ? "طراحی و ساخت تجربه‌های دیجیتال و تصویری." : "Digital and visual experiences, thoughtfully made."}</p>
-      <div className="footer-links"><a href="#work">{fa ? "نمونه‌کارها" : "Work"}</a><a href="#contact">{fa ? "تماس" : "Contact"}<ArrowUpRight size={14} /></a><a href="#/admin">{fa ? "پنل مدیریت / Admin Panel" : "Admin Panel"}</a></div>
+      <div className="footer-links"><a href="#work">{fa ? "نمونه‌کارها" : "Work"}</a><a href="#contact">{fa ? "تماس" : "Contact"}<ArrowUpRight size={14} /></a><a href={`${BASE}admin/`}>{fa ? "پنل مدیریت / Admin Panel" : "Admin Panel"}</a></div>
       <small>© {new Date().getFullYear()} · {text(locale, content.site.name)}</small>
     </footer>
   );
@@ -468,7 +466,6 @@ function NotFound({ locale }: { locale: Locale }) {
 export default function App() {
   const [content, setContent] = useState<ContentData>(blankContent);
   const [loaded, setLoaded] = useState(false);
-  const [draftActive, setDraftActive] = useState(false);
   const [locale, setLocale] = useState<Locale>(() => window.localStorage.getItem(LANGUAGE_KEY) === "en" ? "en" : "fa");
   const [route, setRoute] = useState<Route>(resolveRoute);
   useParallax();
@@ -484,34 +481,15 @@ export default function App() {
           if (isContentData(data)) published = data;
         }
       } catch { /* A local draft or blank-safe content remains available offline. */ }
-      let effective = published;
-      let hasSavedDraft = false;
-      try {
-        const saved = window.localStorage.getItem(DRAFT_KEY);
-        if (saved) {
-          const parsed: unknown = JSON.parse(saved);
-          if (isContentData(parsed) && JSON.stringify(parsed) !== JSON.stringify(published)) {
-            effective = parsed;
-            hasSavedDraft = true;
-          } else {
-            window.localStorage.removeItem(DRAFT_KEY);
-          }
-        }
-      } catch { window.localStorage.removeItem(DRAFT_KEY); }
+      const effective = await loadPublicContent(published);
       if (alive) {
         setContent(effective);
-        setDraftActive(hasSavedDraft);
         setLoaded(true);
       }
     };
     void load();
     return () => { alive = false; };
   }, []);
-
-  useEffect(() => {
-    if (!loaded || !draftActive) return;
-    try { window.localStorage.setItem(DRAFT_KEY, JSON.stringify(content)); } catch { /* Private browsing may deny storage. */ }
-  }, [content, loaded, draftActive]);
 
   useEffect(() => {
     const updateRoute = () => setRoute(resolveRoute());
@@ -527,13 +505,7 @@ export default function App() {
   }, [locale]);
 
   const toggleLocale = () => setLocale((current) => current === "fa" ? "en" : "fa");
-  const saveContent = (next: ContentData) => {
-    setContent(next);
-    setDraftActive(true);
-  };
-
   if (!loaded) return <div className="boot-screen"><span className="boot-mark">MV</span><span>Loading / بارگذاری</span></div>;
-  if (route.page === "admin") return <AdminPanel content={content} onChange={saveContent} onToggleLocale={toggleLocale} locale={locale} />;
   if (route.page === "project") {
     const project = content.projects.find((item) => item.id === route.id);
     if (!project) return <NotFound locale={locale} />;
