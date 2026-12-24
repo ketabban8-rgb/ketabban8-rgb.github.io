@@ -242,7 +242,7 @@ export default function AdminApp() {
     setNotice("");
     try {
       if (username !== ADMIN_USERNAME) {
-        setNotice("نام کاربری مدیر باید دقیقاً mehrdad.veysi باشد.");
+        setNotice("نام کاربری مدیر مجاز نیست.");
         return;
       }
       if (password.length < 12) {
@@ -425,7 +425,7 @@ export default function AdminApp() {
               <h1>{fa ? "بازیابی رمز عبور" : "Reset your password"}</h1>
               <p className="admin-auth-intro">{fa ? "نام کاربری مدیر را وارد کنید تا در صورت معتبر بودن حساب، پیوند بازیابی به ایمیل تأییدشده ارسال شود." : "Enter the administrator username. If the account is eligible, a recovery link will be sent to its verified email."}</p>
               <form className="admin-auth-form" onSubmit={handlePasswordResetRequest}>
-                <label>{fa ? "نام کاربری" : "Username"}<input name="username" autoComplete="username" defaultValue={ADMIN_USERNAME} required /></label>
+                <label>{fa ? "نام کاربری" : "Username"}<input name="username" autoComplete="off" required /></label>
                 <button className="admin-primary admin-auth-submit" type="submit" disabled={isBusy}>{isBusy ? (fa ? "در حال ارسال…" : "Sending…") : (fa ? "ارسال پیوند بازیابی" : "Send recovery link")}</button>
                 <button className="admin-link-button" type="button" onClick={() => { setMode("login"); setNotice(""); }}>{fa ? "بازگشت به ورود" : "Back to sign in"}</button>
               </form>
@@ -448,7 +448,7 @@ export default function AdminApp() {
               <h1>{fa ? "ساخت حساب مدیر" : "Create the administrator account"}</h1>
               <p className="admin-auth-intro">{fa ? "فقط ایمیل تأییدشدهٔ ازپیش‌مجاز می‌تواند جایگاه مدیر یگانه را بگیرد. رمز را خودتان انتخاب کنید." : "Only the pre-approved, verified email can claim the single administrator slot. You choose the password."}</p>
               <form className="admin-auth-form" onSubmit={handleSetup}>
-                <label>{fa ? "نام کاربری" : "Username"}<input name="username" autoComplete="username" defaultValue={ADMIN_USERNAME} required /></label>
+                <label>{fa ? "نام کاربری" : "Username"}<input name="username" autoComplete="off" required /></label>
                 <label>{fa ? "رمز عبور (حداقل ۱۲ نویسه)" : "Password (12+ characters)"}<input name="password" type="password" autoComplete="new-password" minLength={12} required /></label>
                 <label>{fa ? "تکرار رمز عبور" : "Confirm password"}<input name="confirm" type="password" autoComplete="new-password" minLength={12} required /></label>
                 <button className="admin-primary admin-auth-submit" type="submit" disabled={isBusy}>{isBusy ? (fa ? "در حال راه‌اندازی…" : "Setting up…") : (fa ? "ساخت حساب امن" : "Create secure account")}</button>
@@ -461,7 +461,7 @@ export default function AdminApp() {
               <h1>{fa ? "ورود به پنل مدیریت" : "Sign in to Admin Panel"}</h1>
               <p className="admin-auth-intro">{fa ? "ورود با نام کاربری مدیر و رمزی که خودتان در Supabase ساخته‌اید." : "Use the administrator username and the password you set through Supabase."}</p>
               <form className="admin-auth-form" onSubmit={handleLogin}>
-                <label>{fa ? "نام کاربری" : "Username"}<input name="username" autoComplete="username" defaultValue={ADMIN_USERNAME} required /></label>
+                <label>{fa ? "نام کاربری" : "Username"}<input name="username" autoComplete="off" required /></label>
                 <label>{fa ? "رمز عبور" : "Password"}<input name="password" type="password" autoComplete="current-password" required /></label>
                 <button className="admin-primary admin-auth-submit" type="submit" disabled={isBusy}>{isBusy ? (fa ? "در حال ورود…" : "Signing in…") : (fa ? "ورود امن" : "Secure sign in")}</button>
                 <button className="admin-link-button" type="button" onClick={() => { setMode("forgot"); setNotice(""); }}>{fa ? "فراموشی رمز عبور؟" : "Forgot password?"}</button>

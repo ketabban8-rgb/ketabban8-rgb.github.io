@@ -20,13 +20,13 @@
 
 1. در داشبورد پروژهٔ Supabase با نام `veisi-portfolio-prod`، از **Authentication → URL Configuration** نشانی اصلی را `https://ketabban8-rgb.github.io` قرار دهید و این نشانی دقیق را به **Redirect URLs** اضافه کنید: `https://ketabban8-rgb.github.io/admin/`.
 2. در **Authentication → Providers → Email** ورود ایمیلی را فعال و تأیید ایمیل را روشن کنید. ارسال ایمیل تأیید/بازیابی باید در تنظیمات Auth فعال باشد.
-3. پس از اعمال migration و انتشار سایت، `https://ketabban8-rgb.github.io/admin/` را باز کنید و **راه‌اندازی اولیهٔ مدیر** را بزنید. نام کاربری دقیق `mehrdad.veysi` است. یک رمز یکتای قوی (حداقل ۱۲ نویسه) همان‌جا خودتان بسازید و تکرار کنید؛ رمز فقط به Supabase Auth فرستاده می‌شود.
+3. پس از اعمال migration و انتشار سایت، `https://ketabban8-rgb.github.io/admin/` را باز کنید و **راه‌اندازی اولیهٔ مدیر** را بزنید. نام کاربری را خودتان در فیلد خالی وارد کنید. یک رمز یکتای قوی (حداقل ۱۲ نویسه) همان‌جا خودتان بسازید و تکرار کنید؛ رمز فقط به Supabase Auth فرستاده می‌شود.
 4. پیوند تأییدی را که به نشانی ایمیل ازپیش‌مجاز مدیر فرستاده می‌شود در همان مرورگر باز کنید. پس از تأیید و ورود، پایگاه‌داده به‌صورت اتمیک همان حساب را به‌عنوان مدیر یگانه ثبت می‌کند. مالکیت ایمیل با این فرایند تأیید می‌شود؛ تا آن زمان ورود یا بازیابی واقعی را نمی‌توان تأییدشده دانست.
 5. پس از آن‌که ورود مدیر یک‌بار موفق شد، در تنظیمات Auth ثبت‌نام عمومی کاربران را خاموش کنید (Signups / Allow new users to sign up). ورود و بازیابی رمز مدیر باید فعال بماند. هیچ حساب دیگری نمی‌تواند جایگاه مدیر یگانه را بگیرد.
 
 ### ورود، خروج و بازیابی
 
-- برای ورود بعدی از `/admin/` و نام کاربری `mehrdad.veysi` به‌همراه رمز انتخابی خودتان استفاده کنید.
+- برای ورود بعدی از `/admin/` استفاده کنید؛ فیلد نام کاربری ازپیش‌پر نمی‌شود و باید خودتان آن را وارد کنید.
 - گزینهٔ **فراموشی رمز عبور؟** پیوند بازیابی را به ایمیل تأییدشده می‌فرستد. پیوند را فقط در همان مرورگر باز کنید و رمز تازه را در فرم Supabase/Auth همین پنل تعیین کنید.
 - نشست پنل به مرورگر جاری محدود است و انقضای مطلق چهار‌ساعته در پایگاه‌داده کنترل می‌شود. خروج، نشست‌های ثبت‌شدهٔ مدیر را در پایگاه‌داده باطل می‌کند. اگر هنگام خروج ارتباط با Supabase قطع باشد، پنل هشدار می‌دهد که ابطال سمت‌سرور تأیید نشده است؛ پس از اتصال دوباره، ورود و خروج را تکرار کنید.
 - فایل HTML و کد ورود `/admin/` عمومی‌اند، اما خودشان محتوای خصوصی یا مجوز نوشتن ندارند. هر درخواست نوشتن در پایگاه‌داده با RLS بررسی می‌شود؛ پنهان‌کردن دکمه‌ها مرز امنیتی نیست.
@@ -53,6 +53,6 @@
 
 ## English quick guide
 
-The public portfolio is hosted on GitHub Pages; Supabase provides authentication and the content database. Open `/admin/` to sign in. In Supabase Auth, allow the exact redirect URL `https://ketabban8-rgb.github.io/admin/`, enable Email auth and email confirmation, then use the one-time setup screen. The administrator username is `mehrdad.veysi`; the administrator must choose and confirm their own password there. Verify the email, sign in once to claim the single admin slot, then disable public signups. Password recovery is available from the login page. Database RLS—not the frontend—enforces read-only access for visitors and admin-only writes.
+The public portfolio is hosted on GitHub Pages; Supabase provides authentication and the content database. Open `/admin/` to sign in. In Supabase Auth, allow the exact redirect URL `https://ketabban8-rgb.github.io/admin/`, enable Email auth and email confirmation, then use the one-time setup screen. The administrator username field is left blank so it is not prefilled on screen. Choose and confirm a unique password there. Verify the email, sign in once to claim the single admin slot, then disable public signups. Password recovery is available from the login page. Database RLS—not the frontend—enforces read-only access for visitors and admin-only writes.
 
 `CONTENT_REFERENCE.md` describes the current site content and sample-project labels.
