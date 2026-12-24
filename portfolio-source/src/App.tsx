@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { blankContent, isContentData, type ContentData, type Locale, type Project } from "./types";
+import "./project-media.css";
 import { loadPublicContent } from "./lib/contentRepository";
 
 const LANGUAGE_KEY = "veisi-static-portfolio-language";
@@ -440,7 +441,7 @@ function ProjectDetail({ project, content, locale }: { project: Project; content
           <div>
             <p className="detail-media-label">{fa ? "پخش نمونه‌کار" : "PLAY THE PROJECT"}</p>
             <video key={project.video} controls playsInline preload="metadata" poster={assetUrl(project.cover)} aria-label={text(locale, project.title)}>
-              <source src={assetUrl(project.video)} type="video/mp4" />
+              <source src={assetUrl(project.video)} type={/\.webm(?:$|[?#])/i.test(project.video) ? "video/webm" : "video/mp4"} />
               {fa ? "مرورگر شما از پخش ویدئو پشتیبانی نمی‌کند." : "Your browser does not support video playback."}
             </video>
           </div>
@@ -450,6 +451,7 @@ function ProjectDetail({ project, content, locale }: { project: Project; content
         <div><small>{fa ? "خلاصه" : "OVERVIEW"}</small><p>{text(locale, project.summary)}</p></div>
         <div><small>{fa ? "دربارهٔ این کارت" : "ABOUT THIS ITEM"}</small><p>{text(locale, project.details)}</p></div>
         {project.tags.length > 0 && <div className="tag-list">{project.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>}
+        {(project.attachments ?? []).length > 0 && <div className="project-downloads"><small>{fa ? "فایل‌های پیوست" : "PROJECT FILES"}</small>{project.attachments?.map((attachment) => <a key={attachment.id} href={safeExternalUrl(attachment.url) ?? undefined} target="_blank" rel="noreferrer" download>{attachment.name}<ArrowUpRight size={14} /></a>)}</div>}
         {projectUrl && <a className="text-link" href={projectUrl} target="_blank" rel="noreferrer">{fa ? "بازکردن پیوند پروژه" : "Open project link"}<ArrowUpRight size={17} /></a>}
         <a className="text-link" href="#work">{fa ? "بازگشت به فهرست" : "Back to the index"}{fa ? <ArrowLeft size={17} /> : <ArrowRight size={17} />}</a>
       </article>
