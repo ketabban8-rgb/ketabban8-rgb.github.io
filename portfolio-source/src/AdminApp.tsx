@@ -121,11 +121,18 @@ export default function AdminApp() {
       return;
     }
 
-    const loadedContent = isContentData(result.data?.content)
+    const publishedContent = isContentData(result.data?.content)
       ? result.data.content
       : await loadStaticContent();
+    const draftResult = await client.rpc("get_admin_content_draft");
+    const loadedContent = !draftResult.error && isContentData(draftResult.data)
+      ? draftResult.data
+      : publishedContent;
 
     setContent(loadedContent);
+    if (draftResult.error) {
+      setNotice("ذخیرهٔ پیش‌نویس خصوصی هنوز پیکربندی نشده است؛ migration محتوای خصوصی را اعمال کنید.");
+    }
     setExpiresAt(status.expires_at ?? registeredExpiry);
     setSetupAvailable(false);
     setMode("dashboard");
@@ -364,7 +371,7 @@ export default function AdminApp() {
     }
   }
 
-  async function handleSave(next: ContentData): Promise<void> {
+  async function handleSaveDraft(next: ContentData): Promise<void> {
     const client = adminSupabase;
     if (!client || !isContentData(next)) throw new Error("ساختار محتوا معتبر نیست.");
     setIsBusy(true);
@@ -377,13 +384,28 @@ export default function AdminApp() {
         throw new Error("نشست مدیر منقضی یا باطل شده است؛ دوباره وارد شوید.");
       }
 
-      const { error } = await client
-        .from("site_content")
-        .upsert({ id: 1, content: next }, { onConflict: "id" });
+      const { data, error } = await client.rpc("save_admin_content_draft", { p_content: next });
+      if (error || data !== true) throw new Error("ذخیرهٔ خصوصی انجام نشد. migration پیش‌نویس‌ها، نشست و اتصال را بررسی کنید.");
+      setContent(next);
+    } finally {
+      setIsBusy(false);
+    }
+  }
 
-      if (error) {
-        throw new Error("ذخیره در پایگاه‌داده رد شد یا انجام نشد؛ نشست و اتصال را بررسی کنید.");
+  async function handlePublish(next: ContentData): Promise<void> {
+    const client = adminSupabase;
+    if (!client || !isContentData(next)) throw new Error("ساختار محتوا معتبر نیست.");
+    setIsBusy(true);
+    try {
+      const statusResponse = await client.rpc("get_admin_session_status");
+      const status = getSessionStatus(statusResponse.data);
+      if (statusResponse.error || !status?.active) {
+        await signOutLocal();
+        setMode("login");
+        throw new Error("نشست مدیر منقضی یا باطل شده است؛ دوباره وارد شوید.");
       }
+      const { data, error } = await client.rpc("publish_admin_content_draft", { p_content: next });
+      if (error || data !== true) throw new Error("انتشار انجام نشد. migration پیش‌نویس‌ها، نشست و اتصال را بررسی کنید.");
       setContent(next);
     } finally {
       setIsBusy(false);
@@ -395,7 +417,7 @@ export default function AdminApp() {
   const dir = fa ? "rtl" : "ltr";
 
   if (mode === "dashboard" && content) {
-    return <AdminPanel content={content} onSave={handleSave} onSignOut={handleSignOut} onToggleLocale={toggleLocale} locale={locale} saveBusy={isBusy} expiresAt={expiresAt} />;
+    return <AdminPanel content={content} onSaveDraft={handleSaveDraft} onPublish={handlePublish} onSignOut={handleSignOut} onToggleLocale={toggleLocale} locale={locale} saveBusy={isBusy} expiresAt={expiresAt} />;
   }
 
   const publicUrl = BASE;
