@@ -1,6 +1,7 @@
 export const MEDIA_DRAFT_BUCKET = "media-drafts";
 export const MEDIA_PUBLIC_BUCKET = "media-public";
-export const MAX_MEDIA_FILE_BYTES = 50 * 1024 * 1024;
+// Supabase Free permits at most 50 MB (decimal) per file globally.
+export const MAX_MEDIA_FILE_BYTES = 50_000_000;
 export const TUS_CHUNK_BYTES = 6 * 1024 * 1024;
 
 export type MediaKind = "image" | "video" | "document" | "archive";

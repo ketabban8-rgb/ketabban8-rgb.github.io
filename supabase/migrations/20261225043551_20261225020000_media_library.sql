@@ -23,8 +23,8 @@ BEGIN
     -- so rerunning this migration restores only this feature's intended policy.
     INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
     VALUES
-        ('media-drafts', 'media-drafts', false, 52428800, v_allowed_mime_types),
-        ('media-public', 'media-public', true, 52428800, v_allowed_mime_types)
+        ('media-drafts', 'media-drafts', false, 50000000, v_allowed_mime_types),
+        ('media-public', 'media-public', true, 50000000, v_allowed_mime_types)
     ON CONFLICT (id) DO UPDATE
        SET name = EXCLUDED.name,
            public = EXCLUDED.public,
@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS public.media_assets (
     original_name text NOT NULL CHECK (length(original_name) BETWEEN 1 AND 255),
     display_name text NOT NULL CHECK (length(display_name) BETWEEN 1 AND 255),
     mime_type text NOT NULL,
-    file_size_bytes bigint NOT NULL CHECK (file_size_bytes > 0 AND file_size_bytes <= 52428800),
+    file_size_bytes bigint NOT NULL CHECK (file_size_bytes > 0 AND file_size_bytes <= 50000000),
     file_type text NOT NULL CHECK (file_type IN ('image', 'video', 'document', 'archive')),
     draft_path text NOT NULL UNIQUE,
     public_path text UNIQUE,

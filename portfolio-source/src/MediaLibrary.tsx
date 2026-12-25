@@ -104,6 +104,7 @@ const COPY = {
     sessionError: "نشست مدیر معتبر نیست؛ دوباره وارد شوید.",
     configError: "پیکربندی Supabase در دسترس نیست.",
     loadError: "کتابخانه بارگیری نشد. migration، اتصال و نشست مدیر را بررسی کنید.",
+    schemaMissing: "جدول کتابخانهٔ رسانه در پایگاه‌داده نصب نشده است (PGRST205). migration کتابخانه را بررسی کنید.",
     uploadError: "آپلود نشد. اتصال، نشست مدیر و محدودیت نوع/اندازهٔ Storage را بررسی کنید.",
     uploadTypeError: "فایل رد شد.",
     tooManyFiles: "هر بار حداکثر ۱۰ فایل انتخاب کنید.",
@@ -167,6 +168,7 @@ const COPY = {
     sessionError: "The administrator session is invalid. Sign in again.",
     configError: "Supabase configuration is unavailable.",
     loadError: "Could not load the library. Check the migration, connection and administrator session.",
+    schemaMissing: "The media-library table is missing from the database schema (PGRST205). Check the media-library migration.",
     uploadError: "Upload failed. Check the connection, administrator session, and Storage type/size limits.",
     uploadTypeError: "File rejected.",
     tooManyFiles: "Choose no more than 10 files at a time.",
@@ -189,6 +191,13 @@ const COPY = {
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : "";
+}
+
+function errorCode(error: unknown): string | undefined {
+  if (error && typeof error === "object" && "code" in error && typeof error.code === "string") {
+    return error.code;
+  }
+  return undefined;
 }
 
 function getAssetUrl(asset: MediaAsset): string | null {
@@ -270,12 +279,13 @@ export function MediaLibrary({ locale, selectionMode = false, allowedKinds, onSe
         if (!result.error && result.data?.signedUrl) previews[asset.id] = result.data.signedUrl;
       }));
       setPreviewUrls(previews);
-    } catch {
-      setError(t.loadError);
+    } catch (error) {
+      const code = errorCode(error);
+      setError(code === "PGRST205" ? t.schemaMissing : code ? `${t.loadError} (${code})` : t.loadError);
     } finally {
       setLoading(false);
     }
-  }, [client, t.configError, t.loadError]);
+  }, [client, t.configError, t.loadError, t.schemaMissing]);
 
   useEffect(() => {
     void refresh();
