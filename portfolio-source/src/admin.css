@@ -49,3 +49,29 @@
   .admin-save-actions .admin-back-link { display: none; }
   .admin-save-actions .admin-primary { min-height: 34px; padding-inline: 9px; font-size: 8px; }
 }
+
+.inquiry-inbox { display: grid; gap: 16px; }
+.inquiry-inbox .admin-card-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.inquiry-inbox .admin-card-heading h2 { margin: 6px 0 0; color: #26312b; font-size: clamp(19px, 2.4vw, 25px); font-weight: 500; }
+.inquiry-inbox .admin-card-heading small { color: #768078; font-size: 9px; letter-spacing: .08em; }
+.inquiry-filter, .inquiry-card-top > label { display: grid; gap: 6px; color: #6e786f; font-size: 10px; }
+.inquiry-filter { width: min(100%, 240px); }
+.inquiry-filter select, .inquiry-card-top select { min-height: 37px; padding: 7px 10px; border: 1px solid rgba(38, 46, 41, .18); border-radius: 0; background: #fffefa; color: #303732; font: inherit; }
+.inquiry-filter select:focus-visible, .inquiry-card-top select:focus-visible, .inquiry-inbox button:focus-visible, .inquiry-inbox a:focus-visible { outline: 3px solid rgba(91, 119, 103, .4); outline-offset: 2px; }
+.inquiry-list { display: grid; gap: 12px; }
+.inquiry-card { min-width: 0; padding: clamp(15px, 2vw, 22px); border: 1px solid rgba(38, 46, 41, .14); background: #faf9f4; }
+.inquiry-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
+.inquiry-card-top h3 { margin: 0 0 5px; color: #26312b; font-size: 16px; font-weight: 550; overflow-wrap: anywhere; }
+.inquiry-card-top time { color: #81877f; font-size: 10px; }
+.inquiry-card-top > label { width: min(100%, 190px); }
+.inquiry-card-top select:disabled { opacity: .6; cursor: wait; }
+.inquiry-meta { display: flex; flex-wrap: wrap; gap: 8px 15px; margin-top: 15px; color: #6d786f; font-size: 10px; }
+.inquiry-meta a { color: #506b5d; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.inquiry-message { margin: 15px 0 0; padding-top: 13px; border-top: 1px solid rgba(38, 46, 41, .1); color: #404942; font-size: 12px; line-height: 1.9; white-space: pre-wrap; overflow-wrap: anywhere; }
+.inquiry-inbox .admin-note { line-height: 1.8; }
+
+@media (max-width: 600px) {
+  .inquiry-inbox .admin-card-heading { align-items: flex-start; flex-direction: column; }
+  .inquiry-card-top { flex-direction: column; }
+  .inquiry-card-top > label { width: 100%; }
+}

@@ -12,7 +12,9 @@ import {
   X,
 } from "lucide-react";
 import { blankContent, isContentData, type ContentData, type Locale, type Project } from "./types";
+import "./project-media.css";
 import { loadPublicContent } from "./lib/contentRepository";
+import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "./lib/supabaseConfig";
 
 const LANGUAGE_KEY = "veisi-static-portfolio-language";
 const BASE = import.meta.env.BASE_URL;
@@ -362,21 +364,44 @@ function ContactSection({ content, locale }: { content: ContentData; locale: Loc
   const instagram = content.site.instagram?.trim() ?? "";
   const email = content.site.email.trim();
   const [name, setName] = useState("");
+  const [emailAddress, setEmailAddress] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState("");
+  const [category, setCategory] = useState("");
+  const [budget, setBudget] = useState("");
   const [message, setMessage] = useState("");
   const [notice, setNotice] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const body = `${fa ? "نام" : "Name"}: ${name}\n\n${message}`;
-    if (email) {
-      window.location.href = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(fa ? "پیام از پورتفولیو" : "Message from portfolio")}&body=${encodeURIComponent(body)}`;
-      setNotice(fa ? "برنامهٔ ایمیل شما باز می‌شود." : "Your email app is opening.");
-      return;
-    }
+    setIsSubmitting(true);
+    setNotice("");
     try {
-      await navigator.clipboard.writeText(body);
-      setNotice(fa ? "متن پیام کپی شد؛ آن را از راه ارتباطی بالا ارسال کنید." : "Message copied. Send it using one of the contact links above.");
-    } catch {
-      setNotice(fa ? "پیام در سایت ارسال نمی‌شود؛ از شماره یا تلگرام بالا برای ارتباط استفاده کنید." : "The site cannot send this message; use the phone or Telegram link above.");
+      if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) throw new Error("NOT_CONFIGURED");
+      const honeypot = String(new FormData(event.currentTarget).get("website") ?? "");
+      const response = await fetch(`${SUPABASE_URL}/functions/v1/submit-inquiry`, {
+        method: "POST",
+        headers: {
+          apikey: SUPABASE_PUBLISHABLE_KEY,
+          Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ name, email: emailAddress, phone: phoneNumber, category, budget, message, website: honeypot }),
+      });
+      if (response.status === 429) throw new Error("RATE_LIMITED");
+      if (!response.ok) throw new Error("SUBMISSION_FAILED");
+      setNotice(fa ? "درخواست شما با موفقیت ثبت شد. از پیام شما سپاسگزارم." : "Your inquiry was submitted. Thank you for reaching out.");
+      setName("");
+      setEmailAddress("");
+      setPhoneNumber("");
+      setCategory("");
+      setBudget("");
+      setMessage("");
+    } catch (error) {
+      setNotice(error instanceof Error && error.message === "RATE_LIMITED"
+        ? (fa ? "سقف موقت ثبت درخواست رسیده است؛ لطفاً یک ساعت دیگر دوباره تلاش کنید یا از راه ارتباطی بالا پیام بدهید." : "The temporary submission limit has been reached. Please try again in an hour or use one of the contact links above.")
+        : (fa ? "ثبت درخواست در حال حاضر در دسترس نیست. از راه ارتباطی بالا پیام بدهید." : "Inquiry submission is unavailable right now. Please use one of the contact links above."));
+    } finally {
+      setIsSubmitting(false);
     }
   };
   return (
@@ -398,11 +423,16 @@ function ContactSection({ content, locale }: { content: ContentData; locale: Loc
             </div>
           </div>
           <form className="contact-form" onSubmit={submit}>
-            <label>{fa ? "نام" : "Name"}<input required value={name} onChange={(event) => setName(event.target.value)} placeholder={fa ? "نام شما" : "Your name"} /></label>
-            <label>{fa ? "پیام" : "Message"}<textarea required rows={3} value={message} onChange={(event) => setMessage(event.target.value)} placeholder={fa ? "چه چیزی را می‌خواهید بسازیم؟" : "What would you like to make?"} /></label>
-            <button className="button button--dark" type="submit">{fa ? "آماده‌سازی پیام" : "Prepare message"}<ArrowUpLeft size={15} /></button>
+            <label>{fa ? "نام" : "Name"}<input required maxLength={120} autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} placeholder={fa ? "نام شما" : "Your name"} /></label>
+            <label>{fa ? "ایمیل" : "Email"}<input required type="email" maxLength={254} autoComplete="email" dir="ltr" value={emailAddress} onChange={(event) => setEmailAddress(event.target.value)} placeholder="name@example.com" /></label>
+            <label>{fa ? "تلفن (اختیاری)" : "Phone (optional)"}<input type="tel" maxLength={40} autoComplete="tel" dir="ltr" value={phoneNumber} onChange={(event) => setPhoneNumber(event.target.value)} /></label>
+            <label>{fa ? "حوزهٔ پروژه (اختیاری)" : "Project category (optional)"}<select value={category} onChange={(event) => setCategory(event.target.value)}><option value="">{fa ? "انتخاب کنید" : "Select a category"}</option>{content.categories.map((item) => <option key={item.id} value={item.id}>{text(locale, item.label)}</option>)}</select></label>
+            <label>{fa ? "بودجهٔ تقریبی (اختیاری)" : "Approximate budget (optional)"}<input maxLength={80} value={budget} onChange={(event) => setBudget(event.target.value)} /></label>
+            <label>{fa ? "شرح پروژه" : "Project description"}<textarea required minLength={10} maxLength={5000} rows={4} value={message} onChange={(event) => setMessage(event.target.value)} placeholder={fa ? "چه چیزی را می‌خواهید بسازیم؟" : "What would you like to make?"} /></label>
+            <div className="contact-honeypot" aria-hidden="true"><label>Leave this field empty<input name="website" type="text" tabIndex={-1} autoComplete="off" /></label></div>
+            <button className="button button--dark" type="submit" disabled={isSubmitting}>{isSubmitting ? (fa ? "در حال ثبت…" : "Submitting…") : (fa ? "ثبت درخواست" : "Submit inquiry")}<ArrowUpLeft size={15} /></button>
             {notice && <p className="contact-notice" role="status">{notice}</p>}
-            {!email && <small className="contact-hint">{fa ? "این فرم پیام را ذخیره یا ارسال نمی‌کند؛ برای ارتباط از تلفن یا تلگرام استفاده کنید." : "This static form does not store or send messages; use the phone or Telegram links."}</small>}
+            <small className="contact-hint">{fa ? "اطلاعات برای پیگیری درخواست شما ذخیره می‌شود و فقط در پنل مدیریت قابل مشاهده است." : "Your inquiry is stored for follow-up and is visible only in the administrator dashboard."}</small>
           </form>
         </div>
       </div>
@@ -440,7 +470,7 @@ function ProjectDetail({ project, content, locale }: { project: Project; content
           <div>
             <p className="detail-media-label">{fa ? "پخش نمونه‌کار" : "PLAY THE PROJECT"}</p>
             <video key={project.video} controls playsInline preload="metadata" poster={assetUrl(project.cover)} aria-label={text(locale, project.title)}>
-              <source src={assetUrl(project.video)} type="video/mp4" />
+              <source src={assetUrl(project.video)} type={/\.webm(?:$|[?#])/i.test(project.video) ? "video/webm" : "video/mp4"} />
               {fa ? "مرورگر شما از پخش ویدئو پشتیبانی نمی‌کند." : "Your browser does not support video playback."}
             </video>
           </div>
@@ -450,6 +480,7 @@ function ProjectDetail({ project, content, locale }: { project: Project; content
         <div><small>{fa ? "خلاصه" : "OVERVIEW"}</small><p>{text(locale, project.summary)}</p></div>
         <div><small>{fa ? "دربارهٔ این کارت" : "ABOUT THIS ITEM"}</small><p>{text(locale, project.details)}</p></div>
         {project.tags.length > 0 && <div className="tag-list">{project.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>}
+        {(project.attachments ?? []).length > 0 && <div className="project-downloads"><small>{fa ? "فایل‌های پیوست" : "PROJECT FILES"}</small>{project.attachments?.map((attachment) => <a key={attachment.id} href={safeExternalUrl(attachment.url) ?? undefined} target="_blank" rel="noreferrer" download>{attachment.name}<ArrowUpRight size={14} /></a>)}</div>}
         {projectUrl && <a className="text-link" href={projectUrl} target="_blank" rel="noreferrer">{fa ? "بازکردن پیوند پروژه" : "Open project link"}<ArrowUpRight size={17} /></a>}
         <a className="text-link" href="#work">{fa ? "بازگشت به فهرست" : "Back to the index"}{fa ? <ArrowLeft size={17} /> : <ArrowRight size={17} />}</a>
       </article>
@@ -474,13 +505,16 @@ export default function App() {
     let alive = true;
     const load = async () => {
       let published = blankContent;
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 3000);
       try {
-        const response = await fetch(`${BASE}data/content.json`, { cache: "no-cache" });
+        const response = await fetch(`${BASE}data/content.json`, { cache: "no-cache", signal: controller.signal });
         if (response.ok) {
           const data: unknown = await response.json();
           if (isContentData(data)) published = data;
         }
       } catch { /* A local draft or blank-safe content remains available offline. */ }
+      finally { window.clearTimeout(timeout); }
       const effective = await loadPublicContent(published);
       if (alive) {
         setContent(effective);

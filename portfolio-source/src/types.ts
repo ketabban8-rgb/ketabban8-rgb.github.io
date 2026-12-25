@@ -14,6 +14,14 @@ export interface Service {
   items?: LocalizedList;
 }
 
+export interface ProjectAttachment {
+  id: string;
+  name: string;
+  url: string;
+  mimeType: string;
+  sizeBytes: number;
+}
+
 export interface Project {
   id: string;
   title: Localized;
@@ -25,6 +33,7 @@ export interface Project {
   url?: string;
   year: string;
   details: Localized;
+  attachments?: ProjectAttachment[];
   isPlaceholder: boolean;
   visible: boolean;
 }
@@ -101,6 +110,11 @@ export function isContentData(value: unknown): value is ContentData {
       (item.video === undefined || typeof item.video === "string") &&
       (item.url === undefined || (typeof item.url === "string" && (item.url === "" || /^https?:\/\//i.test(item.url)))) &&
       typeof item.year === "string" && localized(item.details) &&
+      (item.attachments === undefined || (Array.isArray(item.attachments) && item.attachments.every((attachment) =>
+        !!attachment && typeof attachment.id === "string" && typeof attachment.name === "string" &&
+        typeof attachment.url === "string" && /^https?:\/\//i.test(attachment.url) && typeof attachment.mimeType === "string" &&
+        typeof attachment.sizeBytes === "number" && Number.isFinite(attachment.sizeBytes) && attachment.sizeBytes >= 0
+      ))) &&
       typeof item.isPlaceholder === "boolean" && typeof item.visible === "boolean"
     ) &&
     Array.isArray(data.articles)
